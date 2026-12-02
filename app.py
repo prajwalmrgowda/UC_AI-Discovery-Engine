@@ -108,6 +108,19 @@ if view == "Summary":
         st.metric("Relevant reviews analysed", f"{len(rel):,}", border=True)
     st.caption("Hypotheses from public reviews, to be validated in user interviews. See **Bias & limitations**.")
 
+    st.subheader("Where the data comes from")
+    names = {"play_store": "Play Store", "app_store": "App Store", "youtube": "YouTube"}
+    per_source = rel.assign(src=rel.source.map(lambda s: names.get(s, "Hand-collected (Trustpilot, forums, Reddit)")))
+    analysed = df.assign(src=df.source.map(lambda s: names.get(s, "Hand-collected (Trustpilot, forums, Reddit)")))
+    m_all = engine.mentions(df).assign(src=lambda x: x.source.map(lambda s: names.get(s, "Hand-collected (Trustpilot, forums, Reddit)")))
+    with st.container(horizontal=True):
+        for src, n in per_source.src.value_counts().items():
+            top_themes = m_all[m_all.src == src].theme.value_counts().head(2).index.tolist()
+            st.metric(src, f"{n:,} relevant", border=True,
+                      delta=f"of {int((analysed.src == src).sum()):,} analysed", delta_color="off", delta_arrow="off",
+                      help="Most mentioned: " + ", ".join(top_themes) if top_themes else None)
+    st.caption("Filter quotes by source in **Evidence & corrections**; compare themes by source in **Findings**.")
+
     # Repeat drivers vs non-return barriers --------------------------------------------
     st.subheader("Why customers return, and why they don't")
     left, right = st.columns(2, gap="large")
