@@ -453,12 +453,7 @@ elif view == "Export":
 
 # ----------------------------------------------------------------------------------------
 elif view == "Try it":
-    st.write("Paste a public review, Reddit comment or YouTube comment about booking a home service. "
-             "No login or API key needed.")
-    with st.expander("Use your own Gemini API key (optional)"):
-        own_key = st.text_input("Gemini API key", type="password", key="own_key",
-                                help="Only needed if the shared key is rate-limited. Used for this session only, never stored.")
-        st.caption("Get a free key at aistudio.google.com/apikey.")
+    st.write("Paste a public review, Reddit comment or YouTube comment about booking a home service.")
     with st.form("try"):
         text = st.text_area("Review text", height=150,
                             placeholder="e.g. Got my AC serviced before summer. Worked fine for a week, then it "
@@ -467,10 +462,9 @@ elif view == "Try it":
     if submitted and text.strip():
         try:
             with st.spinner("Analysing…"):
-                result = engine.analyze(engine.make_client(own_key or None), [{"id": "live", "text": text}]).get("live")
+                result = engine.analyze(engine.make_client(), [{"id": "live", "text": text}]).get("live")
         except Exception as e:
-            st.error(f"Analysis failed ({type(e).__name__}). The shared key may be busy or rate-limited: try again in "
-                     "a minute, or add your own free Gemini key above.")
+            st.error(f"Analysis failed ({type(e).__name__}). The AI service may be busy: try again in a minute.")
             result = None
         if result:
             with st.container(horizontal=True):

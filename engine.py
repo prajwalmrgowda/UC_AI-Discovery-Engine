@@ -89,9 +89,8 @@ def get_setting(name, default=""):
         return default
 
 
-def make_client(api_key=None):
-    """api_key overrides the configured key (e.g. a mentor testing with their own key)."""
-    key = api_key or get_setting("LLM_API_KEY")
+def make_client():
+    key = get_setting("LLM_API_KEY")
     if not key:
         raise RuntimeError("Set LLM_API_KEY (e.g. a free Gemini key from https://aistudio.google.com/apikey).")
     return OpenAI(api_key=key, base_url=get_setting("LLM_BASE_URL", DEFAULT_BASE_URL), max_retries=3)
