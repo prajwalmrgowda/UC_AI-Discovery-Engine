@@ -1,0 +1,43 @@
+# Daily automatic refresh: fetch new public reviews, analyse them, commit the data.
+# Streamlit Community Cloud redeploys on every commit, so the live app updates by itself.
+# Setup: in the GitHub repo, Settings → Secrets and variables → Actions → add
+#   LLM_API_KEY, LLM_MODEL (and optionally LLM_BASE_URL, YOUTUBE_API_KEY).
+name: Refresh discovery data
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 06:00 IST every day
+  workflow_dispatch:         # also allows a manual "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python collect.py
+      - run: python engine.py --limit 400
+      - name: Commit new data
+        run: |
+          git config user.name "discovery-bot"
+          git config user.email "discovery-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Daily data refresh $(date -u +%F)"
+          git push

@@ -1,0 +1,9 @@
+# secrets
+.streamlit/secrets.toml
+.env
+# local tooling / caches
+.venv/
+__pycache__/
+*.pyc
+*.textClipping
+.DS_Store
