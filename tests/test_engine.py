@@ -120,5 +120,27 @@ class AggregationTests(unittest.TestCase):
         self.assertEqual(summary["repeat_signal_agreement"], 0.5)
 
 
+class CorrectionAndExportTests(unittest.TestCase):
+    def test_correction_overrides_ai_labels_and_keeps_quotes(self):
+        reviews = pd.DataFrame([{"id": "1", "source": "play_store", "url": "u", "date": "", "rating": 1, "text": "x"}])
+        analysis = {"1": {"id": "1", "relevant": True, "category": "cleaning", "repeat_signal": "unknown",
+                          "themes": [{"theme": "support", "type": "barrier", "quote": "q"}],
+                          "alternatives": [], "need_trigger": None, "dropped_quotes": 0}}
+        fix = {"1": {"fields": {"repeat_signal": "stopped", "category": "ac_appliance",
+                                "barrier_themes": ["support", "aftercare"], "enabler_themes": []}}}
+        ai = engine.joined(reviews, analysis)
+        df = engine.joined(reviews, analysis, fix)
+        self.assertEqual(ai.repeat_signal[0], "unknown")
+        self.assertEqual((df.repeat_signal[0], df.category[0], df.group[0]), ("stopped", "ac_appliance", "non-returner"))
+        self.assertTrue(df.corrected[0])
+        quotes = {t["theme"]: t["quote"] for t in df.themes[0]}
+        self.assertEqual(quotes["support"], "q")
+        self.assertIn("reviewer", quotes["aftercare"])
+
+    def test_csv_export_neutralises_formulas(self):
+        out = engine.csv_bytes(pd.DataFrame({"text": ["=HYPERLINK(1)", "fine"]})).decode()
+        self.assertIn("'=HYPERLINK", out)
+
+
 if __name__ == "__main__":
     unittest.main()

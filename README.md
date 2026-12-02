@@ -17,6 +17,10 @@ do not book another home service within 90 days. Independent student project, no
 4. **Compare** (`app.py`): compares theme share for returners vs non-returners, by category, rating band and source.
    Each theme is also marked by whether a customer-side fix is allowed under the brief.
 5. **Validate**: a hand-labelled golden set of 20 reviews, scored for precision, recall, agreement and disagreements.
+6. **Synthesise**: repeat-booking drivers vs non-return barriers, customer workarounds, AI-clustered unmet needs
+   (each backed by verified quotes), an opportunity ranking and a candidate target segment.
+7. **Correct and export**: reviewers can override any AI label (logged with the AI's original), and every table
+   downloads as CSV or one zip.
 
 **Biases.** *Negative-review bias:* reviews pile up at 1★ and 5★, so theme shares are shown both raw and with
 every star rating weighted equally, making the bias effect visible per theme. *Silent non-returners:* they leave no
@@ -37,8 +41,8 @@ Any OpenAI-compatible API works. Set `LLM_BASE_URL` and `LLM_MODEL` to switch pr
 
 ## Golden set
 
-Open `data/golden_to_label.csv` and fill in `category`, `repeat_signal` and `themes` (separated by semicolons,
-using the codebook names in `engine.py`) **before** looking at the engine's output. Save it as `data/golden.csv`.
+In the app's **Validation** view, label the 20 reviews (or open `data/golden_to_label.csv` and fill in `category`, `repeat_signal` and `themes` (separated by semicolons,
+using the codebook names in `engine.py`) **before** looking at the engine's output, saved as `data/golden.csv`).
 The Validation tab then shows agreement and every disagreement, which feeds the AI Evidence Log.
 
 ## Deploy (Streamlit Community Cloud, free)

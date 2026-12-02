@@ -1,0 +1,85 @@
+{
+ "generated": "2026-12-02",
+ "sample_size": 431,
+ "themes_sampled": [
+  "support",
+  "reliability",
+  "trust_safety",
+  "price_value",
+  "aftercare"
+ ],
+ "needs": [
+  {
+   "need": "Get reliable appointment punctuality without unexpected last-minute cancellations",
+   "explanation": "Bookings are frequently rescheduled or cancelled at the last minute by professionals or the system without prior notice.",
+   "workaround": "Switch to alternative apps like Snabbit and Pronto, or hire local service providers.",
+   "supporting_quotes": 36,
+   "share_of_sample": 0.084,
+   "examples": [
+    "I booked the revisit but he didn't turned up",
+    "technician still did not show up, and today I saw that the booking was automatically cancelled",
+    "they never showed up, even not received call"
+   ]
+  },
+  {
+   "need": "Talk to human customer support to resolve urgent issues",
+   "explanation": "Users find themselves trapped in loops with unresponsive AI bots and are unable to reach human representatives for help.",
+   "workaround": "Shift to other apps or local services due to pathetic customer care.",
+   "supporting_quotes": 33,
+   "share_of_sample": 0.077,
+   "examples": [
+    "no proper customer care support available",
+    "dont have any real customer support to talk just a bot",
+    "customer care is horrible"
+   ]
+  },
+  {
+   "need": "Get transparent and fair pricing without hidden fees or surprise extra charges",
+   "explanation": "Service costs end up being much higher than initially shown due to visiting fees, arbitrary cancellation charges, and pushed part replacements.",
+   "workaround": "Visit local markets, hire neighborhood technicians, or perform simple cleaning tasks independently.",
+   "supporting_quotes": 30,
+   "share_of_sample": 0.07,
+   "examples": [
+    "collected ₹150–₹200 as visiting charges without providing any service",
+    "collected 100 rupees without doing anything",
+    "Replacement of compressor is charging as Bomb"
+   ]
+  },
+  {
+   "need": "Trust the competence and integrity of visiting professionals",
+   "explanation": "Customers experience poor workmanship, lack of technical knowledge, unprofessional behavior, and incidents of theft or forced part replacements.",
+   "workaround": "Do the work themselves, hire local technicians, or call brand service personnel.",
+   "supporting_quotes": 20,
+   "share_of_sample": 0.046,
+   "examples": [
+    "the service person comes opens the ro checks the input flow , output flow and goes away",
+    "the technician is clueless what is wrong and the service is worst",
+    "After AC cleaning, whole AC got Complaint and not working properly"
+   ]
+  },
+  {
+   "need": "Get permanent accountability from the platform when services fail",
+   "explanation": "When repairs break down shortly after completion, customers feel abandoned with neither the professional nor the platform taking responsibility.",
+   "workaround": "Call outside technicians or local repair shops who fix issues without excuses.",
+   "supporting_quotes": 14,
+   "share_of_sample": 0.032,
+   "examples": [
+    "They have no sense of responsibility.",
+    "After sales and service experience very poor",
+    "There was no accountability, no proper resolution"
+   ]
+  },
+  {
+   "need": "Get guaranteed warranty coverage that is honored without disputes",
+   "explanation": "Customers are frustrated when promised warranty periods are curtailed, claims are arbitrarily denied, or professionals refuse to respond for post-repair issues.",
+   "workaround": "Call outside technicians, local repair shops, or brand-authorized service centers.",
+   "supporting_quotes": 9,
+   "share_of_sample": 0.021,
+   "examples": [
+    "Professional clearly mentioned that there will be 6 months warranty. But UC gave me only 1 month warranty.",
+    "they won't give any garanty for the repair work",
+    "refrigerator problem resurfaced after repair. I try to claim warranty but the professional does not respond at all."
+   ]
+  }
+ ]
+}

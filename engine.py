@@ -89,8 +89,9 @@ def get_setting(name, default=""):
         return default
 
 
-def make_client():
-    key = get_setting("LLM_API_KEY")
+def make_client(api_key=None):
+    """api_key overrides the configured key (e.g. a mentor testing with their own key)."""
+    key = api_key or get_setting("LLM_API_KEY")
     if not key:
         raise RuntimeError("Set LLM_API_KEY (e.g. a free Gemini key from https://aistudio.google.com/apikey).")
     return OpenAI(api_key=key, base_url=get_setting("LLM_BASE_URL", DEFAULT_BASE_URL), max_retries=3)
@@ -176,19 +177,63 @@ def load_analysis(path=ANALYSIS_PATH):
     return {r["id"]: r for r in rows}
 
 
-def joined(reviews, analysis):
-    """One row per analysed review, with review metadata."""
+def joined(reviews, analysis, corrections=None):
+    """One row per analysed review, with review metadata.
+
+    corrections (from load_corrections) override the AI's labels; `corrected` marks those rows."""
+    corrections = corrections or {}
     rows = []
     for r in reviews.to_dict("records"):
         a = analysis.get(r["id"])
         if a and not a.get("failed"):
-            rows.append({**r, **{k: a[k] for k in ("relevant", "category", "repeat_signal", "themes",
-                                                  "alternatives", "need_trigger", "dropped_quotes")}})
+            row = {**r, **{k: a[k] for k in ("relevant", "category", "repeat_signal", "themes",
+                                             "alternatives", "need_trigger", "dropped_quotes")}, "corrected": False}
+            if r["id"] in corrections:
+                row.update(apply_correction(row, corrections[r["id"]]["fields"]))
+                row["corrected"] = True
+            rows.append(row)
     df = pd.DataFrame(rows)
     if not df.empty:
         df["rating_band"] = df.rating.map(lambda x: "unknown" if pd.isna(x) else "1-2★" if x <= 2 else "3★" if x == 3 else "4-5★")
         df["group"] = df.repeat_signal.map(lambda s: "returner" if s in RETURNERS else "non-returner" if s in NON_RETURNERS else "unknown")
     return df
+
+
+# --- Manual corrections --------------------------------------------------------------
+CORRECTIONS_PATH = Path("data/corrections.jsonl")
+
+
+def load_corrections(path=CORRECTIONS_PATH):
+    """Latest correction per review id."""
+    if not Path(path).exists():
+        return {}
+    rows = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    return {r["id"]: r for r in rows}
+
+
+def apply_correction(row, fields):
+    """fields: any of relevant, category, repeat_signal, barrier_themes, enabler_themes."""
+    out = {k: fields[k] for k in ("relevant", "category", "repeat_signal") if k in fields}
+    if "barrier_themes" in fields or "enabler_themes" in fields:
+        ai_quotes = {t["theme"]: t["quote"] for t in row["themes"]}
+        out["themes"] = [{"theme": t, "type": kind, "quote": ai_quotes.get(t, "(label added by reviewer)")}
+                         for kind in ("barrier", "enabler") for t in fields.get(f"{kind}_themes", [])]
+    return out
+
+
+def save_correction(review_id, fields, ai_labels, note=""):
+    record = {"id": review_id, "at": time.strftime("%Y-%m-%d %H:%M"), "fields": fields,
+              "ai_labels": ai_labels, "note": note}
+    with CORRECTIONS_PATH.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return record
+
+
+def labels_of(row):
+    """The labels a reviewer can correct, in correction format."""
+    return {"relevant": bool(row["relevant"]), "category": row["category"], "repeat_signal": row["repeat_signal"],
+            "barrier_themes": [t["theme"] for t in row["themes"] if t["type"] == "barrier"],
+            "enabler_themes": [t["theme"] for t in row["themes"] if t["type"] == "enabler"]}
 
 
 def mentions(df):
@@ -373,6 +418,140 @@ def synthesize(client, df):
     stamp = time.strftime("%Y-%m-%d")
     SUMMARY_PATH.write_text(f"<!-- generated {stamp} from {len(df)} analysed reviews -->\n{text}\n", encoding="utf-8")
     return text
+
+
+# --- Drivers, barriers, workarounds, unmet needs --------------------------------------
+def drivers_and_barriers(df, n=3):
+    """Themes over-represented among returners (drivers) and non-returners (barriers)."""
+    ranking = opportunity_ranking(df)
+    ranking = ranking[ranking.reviews >= 10]
+    drivers = ranking.sort_values("gap").head(n)
+    barriers = ranking.sort_values("gap", ascending=False).head(n)
+    return drivers, barriers
+
+
+def workaround_quotes(df, n=12):
+    rows = [{"workaround": a["type"], "quote": a["quote"], "group": r["group"], "source": r["source"],
+             "category": r["category"], "rating": r["rating"], "url": r["url"]}
+            for r in df[df.relevant].to_dict("records") for a in r["alternatives"]]
+    out = pd.DataFrame(rows, columns=["workaround", "quote", "group", "source", "category", "rating", "url"])
+    return out.sort_values("group", key=lambda g: g.ne("non-returner")).head(n) if n else out
+
+
+NEEDS_PATH = Path("data/unmet_needs.json")
+NEEDS_PROMPT = """You analyse complaint quotes from Urban Company customers (Indian home services).
+Find the UNMET NEEDS underneath them: what the customer needed and did not get, written from the CUSTOMER'S
+point of view and starting with a verb such as "Know", "Be able to", "Trust", "Get" or "Feel"
+(e.g. "Know who is accountable when a repair fails"). Never phrase it as something the company should do
+("Provide…", "Offer…", "Ensure…"), as a complaint ("bad support") or as a solution.
+Avoid needs that can only be met by discounts, pricing, memberships or managing/paying professionals.
+
+Return JSON: {"needs": [{"need": "...", "explanation": "one sentence",
+"workaround": "what customers do instead, if quotes show it, else empty", "quote_ids": ["q1", ...]}]}
+Give 4 to 7 needs. Every need must list the ids of ALL quotes that express it. Use only ids provided."""
+
+
+def synthesize_needs(client, df, per_theme=40):
+    """Cluster barrier and workaround quotes into unmet needs; every need is backed by verified quote ids."""
+    m = mentions(df)
+    _, barriers = drivers_and_barriers(df, n=5)
+    pool = m[m.theme.isin(barriers.theme) & (m.type == "barrier") & (m.group != "returner")]
+    pool = pool[pool.quote.str.len().between(25, 300)]
+    pool = pd.concat([g.sample(min(len(g), per_theme), random_state=7) for _, g in pool.groupby("theme")])
+    alts = workaround_quotes(df, n=None).rename(columns={"workaround": "theme"})
+    pool = pd.concat([pool, alts.assign(id="alt", type="workaround")], ignore_index=True)
+    pool["qid"] = [f"q{i}" for i in range(len(pool))]
+    response = client.chat.completions.create(
+        model=get_setting("LLM_MODEL", DEFAULT_MODEL), temperature=0, response_format={"type": "json_object"},
+        messages=[{"role": "system", "content": NEEDS_PROMPT},
+                  {"role": "user", "content": json.dumps(pool[["qid", "quote"]].to_dict("records"), ensure_ascii=False)}])
+    needs = parse_json(response.choices[0].message.content).get("needs", [])
+    by_qid = pool.set_index("qid")
+    out = []
+    for need in needs:
+        ids = [q for q in need.get("quote_ids", []) if q in by_qid.index]  # drop invented ids
+        if not ids:
+            continue
+        quotes = by_qid.loc[ids]
+        out.append({"need": need.get("need", ""), "explanation": need.get("explanation", ""),
+                    "workaround": need.get("workaround", ""), "supporting_quotes": len(ids),
+                    "share_of_sample": round(len(ids) / len(pool), 3),
+                    "examples": quotes.quote.head(3).tolist()})
+    result = {"generated": time.strftime("%Y-%m-%d"), "sample_size": len(pool),
+              "themes_sampled": barriers.theme.tolist(), "needs": sorted(out, key=lambda x: -x["supporting_quotes"])}
+    NEEDS_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    return result
+
+
+def load_needs():
+    return json.loads(NEEDS_PATH.read_text(encoding="utf-8")) if NEEDS_PATH.exists() else None
+
+
+# --- Bias and limitation diagnostics -------------------------------------------------
+def bias_diagnostics(df, reviews):
+    rel = df[df.relevant]
+    rated = reviews.rating.dropna()
+    nonret = rel[rel.group == "non-returner"]
+    t = theme_table(df)
+    t["bias_shift"] = t.share_raw - t.share_balanced
+    return {
+        "extreme_ratings_share": float(rated.isin([1, 5]).mean()) if len(rated) else None,
+        "one_star_share": float((rated == 1).mean()) if len(rated) else None,
+        "largest_source_share": float(reviews.source.value_counts(normalize=True).iloc[0]),
+        "largest_source": reviews.source.value_counts().index[0],
+        "unknown_repeat_share": float((rel.group == "unknown").mean()),
+        "non_returners_low_rated": float(nonret.rating_band.eq("1-2★").mean()) if len(nonret) else None,
+        "unknown_category_share": float(rel.category.isin(["unknown", "other"]).mean()),
+        "irrelevant_share": float((~df.relevant).mean()),
+        "bias_shift": t[["theme", "share_raw", "share_balanced", "bias_shift"]].sort_values(
+            "bias_shift", key=abs, ascending=False),
+    }
+
+
+# --- Export --------------------------------------------------------------------------
+def flat_reviews(df):
+    """One row per analysed review, labels flattened to text, for spreadsheets."""
+    out = df.copy()
+    out["themes"] = out.themes.map(lambda ts: "; ".join(f"{t['theme']} ({t['type']})" for t in ts))
+    out["theme_quotes"] = df.themes.map(lambda ts: " | ".join(t["quote"] for t in ts))
+    out["alternatives"] = out.alternatives.map(lambda a: "; ".join(x["type"] for x in a))
+    out["need_trigger"] = out.need_trigger.map(lambda t: t["summary"] if isinstance(t, dict) else "")
+    cols = ["id", "source", "url", "date", "rating", "text", "relevant", "category", "repeat_signal", "group",
+            "themes", "theme_quotes", "alternatives", "need_trigger", "corrected"]
+    return out[cols]
+
+
+def csv_bytes(frame):
+    """CSV with spreadsheet formula injection neutralised (review text is untrusted)."""
+    safe = frame.copy()
+    for col in safe.select_dtypes(include="object").columns:
+        safe[col] = safe[col].map(lambda v: "'" + v if isinstance(v, str) and v[:1] in "=+-@" else v)
+    return safe.to_csv(index=False).encode("utf-8")
+
+
+def export_bundle(df, reviews, extra=None):
+    """Zip of every result table."""
+    import io
+    import zipfile
+    files = {
+        "analysed_reviews.csv": csv_bytes(flat_reviews(df)),
+        "theme_mentions_with_quotes.csv": csv_bytes(mentions(df)),
+        "opportunity_ranking.csv": csv_bytes(opportunity_ranking(df)),
+        "theme_by_category.csv": breakdown(df, "category").to_csv().encode(),
+        "theme_by_rating.csv": breakdown(df, "rating_band").to_csv().encode(),
+        "theme_by_source.csv": breakdown(df, "source").to_csv().encode(),
+        "workarounds.csv": csv_bytes(workaround_quotes(df, n=None)),
+        "collected_reviews.csv": csv_bytes(reviews),
+    }
+    for path in (SUMMARY_PATH, NEEDS_PATH, CORRECTIONS_PATH, GOLDEN_PATH):
+        if path.exists():
+            files[path.name] = path.read_bytes()
+    files.update(extra or {})
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+    return buffer.getvalue()
 
 
 # --- Golden set evaluation ----------------------------------------------------------
