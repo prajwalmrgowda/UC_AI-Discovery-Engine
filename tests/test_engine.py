@@ -107,8 +107,8 @@ class AggregationTests(unittest.TestCase):
         self.assertAlmostEqual(table.loc["aftercare", "share_raw"], 2 / 3)
         # Two 1★ reviews (both aftercare) and one 5★ (not): equal star weighting gives 1/2, not 2/3.
         self.assertAlmostEqual(table.loc["aftercare", "share_balanced"], 0.5)
-        self.assertEqual(table.loc["aftercare", "share_non_returners"], 1.0)
-        self.assertEqual(table.loc["aftercare", "share_returners"], 0.0)
+        self.assertEqual(table.loc["aftercare", "share_non_return_signal"], 1.0)
+        self.assertEqual(table.loc["aftercare", "share_return_signal"], 0.0)
 
     def test_golden_evaluation(self):
         golden = pd.DataFrame([{"id": "1", "themes": "aftercare; support", "repeat_signal": "stopped", "category": "cleaning"},
@@ -131,7 +131,7 @@ class CorrectionAndExportTests(unittest.TestCase):
         ai = engine.joined(reviews, analysis)
         df = engine.joined(reviews, analysis, fix)
         self.assertEqual(ai.repeat_signal[0], "unknown")
-        self.assertEqual((df.repeat_signal[0], df.category[0], df.group[0]), ("stopped", "ac_appliance", "non-returner"))
+        self.assertEqual((df.repeat_signal[0], df.category[0], df.group[0]), ("stopped", "ac_appliance", "non-return signal"))
         self.assertTrue(df.corrected[0])
         quotes = {t["theme"]: t["quote"] for t in df.themes[0]}
         self.assertEqual(quotes["support"], "q")

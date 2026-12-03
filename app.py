@@ -90,6 +90,7 @@ rel = df[df.relevant]
 if view == "Summary":
     ranking = engine.opportunity_ranking(df)
     top = ranking.iloc[0]
+    top_barrier = ranking[ranking.kind == "barrier to remove"].iloc[0]
     segments = engine.segment_profile(df, top.theme)
     seg = segments.iloc[0] if len(segments) else None
     drivers, barriers = engine.drivers_and_barriers(df)
@@ -97,14 +98,14 @@ if view == "Summary":
     st.subheader("What the engine concludes")
     with st.container(horizontal=True):
         st.metric("Main opportunity area", top.theme, border=True,
-                  help=f"{top.description}. Highest opportunity score: common, far more frequent among non-returners, "
+                  help=f"{top.description}. Highest opportunity score: common, far more frequent in non-return-signal reviews, "
                        "and addressable from the customer side.")
-        st.metric("Non-returners vs returners mentioning it",
-                  f"{top.share_non_returners:.0%} vs {top.share_returners:.0%}", border=True)
+        st.metric("Non-return vs return signals mentioning it",
+                  f"{top.share_non_return_signal:.0%} vs {top.share_return_signal:.0%}", border=True)
         if seg is not None:
             st.metric("Candidate target segment", seg.category, border=True,
                       help=f"{seg.theme_share:.0%} of {seg.category} reviews mention {top.theme}; "
-                           f"{seg.non_returner_share:.0%} are non-returners.")
+                           f"{seg.non_return_signal_share:.0%} carry a non-return signal.")
         st.metric("Relevant reviews analysed", f"{len(rel):,}", border=True)
     st.caption("Hypotheses from public reviews, to be validated in user interviews. See **Bias & limitations**.")
 
@@ -125,22 +126,22 @@ if view == "Summary":
     st.subheader("Why customers return, and why they don't")
     left, right = st.columns(2, gap="large")
     for col, frame, title, group, kind in (
-            (left, drivers, "Repeat booking drivers", "returner", "enabler"),
-            (right, barriers, "Non-return barriers", "non-returner", "barrier")):
+            (left, drivers, "Repeat booking drivers", "return signal", "enabler"),
+            (right, barriers, "Non-return barriers", "non-return signal", "barrier")):
         with col, st.container(border=True):
-            st.markdown(f"**{title}** (more common among {group}s)")
+            st.markdown(f"**{title}** (more common in {group} reviews)")
             for r in frame.itertuples():
-                st.markdown(f"**{r.theme}**: {r.share_returners:.0%} of returners vs {r.share_non_returners:.0%} "
-                            f"of non-returners ({abs(r.gap) * 100:.0f} pts higher among {group}s)  \n"
+                st.markdown(f"**{r.theme}**: {r.share_return_signal:.0%} of return-signal vs {r.share_non_return_signal:.0%} "
+                            f"of non-return-signal reviews ({abs(r.gap) * 100:.0f} pts higher in {group} reviews)  \n"
                             f":gray[{r.description}]")
                 for q in engine.top_quotes(df, r.theme, group, kind, n=2).to_dict("records"):
                     st.markdown(quote_line(q))
 
-    compare = ranking.set_index("theme")[["share_non_returners", "share_returners"]].rename(
-        columns={"share_non_returners": "non-returners", "share_returners": "returners"})
-    compare = compare.loc[(compare["non-returners"] - compare["returners"]).sort_values().index]
+    compare = ranking.set_index("theme")[["share_non_return_signal", "share_return_signal"]].rename(
+        columns={"share_non_return_signal": "non-return signal", "share_return_signal": "return signal"})
+    compare = compare.loc[(compare["non-return signal"] - compare["return signal"]).sort_values().index]
     st.bar_chart(compare * 100, horizontal=True, stack=False, x_label="% of reviews in group", y_label="",
-                 alt="Theme share among returners vs non-returners")
+                 alt="Theme share in return vs non-return signal reviews")
 
     # Workarounds ------------------------------------------------------------------------
     st.subheader("Workarounds: what customers do instead")
@@ -188,23 +189,25 @@ if view == "Summary":
     # Opportunities -----------------------------------------------------------------------
     st.subheader("Opportunity areas, quantified and compared")
     st.dataframe(
-        ranking[["theme", "score", "share_balanced", "share_non_returners", "share_returners", "gap",
+        ranking[["theme", "kind", "score", "share_balanced", "share_non_return_signal", "share_return_signal", "gap",
                  "customer_side_lever", "reviews"]],
         hide_index=True, alt="Opportunity ranking",
         column_config={"score": st.column_config.ProgressColumn("score", min_value=0, max_value=100, format="%d"),
-                       "share_balanced": pct, "share_non_returners": pct, "share_returners": pct, "gap": pct})
-    st.caption("Score = reach (star-balanced share) × separation (non-returner share − returner share) × "
-               "addressability (1 customer-side fix allowed, 0.5 partly, 0 excluded such as pricing). Scaled to 100.")
+                       "share_balanced": pct, "share_non_return_signal": pct, "share_return_signal": pct, "gap": pct})
+    st.caption("Score = reach (star-balanced share) × separation (difference between non-return and return signal "
+               "shares) × addressability (1 customer-side fix allowed, 0.5 partly, 0.25 limited, 0 excluded such as "
+               "pricing). Barriers are more common in non-return-signal reviews; drivers in return-signal reviews. "
+               "Both kinds are on one scale; the strongest = 100.")
 
     left, right = st.columns(2, gap="large")
     with left:
         st.subheader(f"Target segment: where {top.theme} hits hardest")
         st.dataframe(segments, hide_index=True, alt="Segments for the top theme",
-                     column_config={"theme_share": pct, "non_returner_share": pct, "returner_share": pct})
+                     column_config={"theme_share": pct, "non_return_signal_share": pct, "return_signal_share": pct})
         st.caption(f"Categories with at least {engine.MIN_SEGMENT} reviews.")
     with right:
-        st.subheader("The major issue, in customers' words")
-        for q in engine.top_quotes(df, top.theme).to_dict("records")[:4]:
+        st.subheader(f"The major barrier ({top_barrier.theme}), in customers' words")
+        for q in engine.top_quotes(df, top_barrier.theme).to_dict("records")[:4]:
             st.markdown(quote_line(q))
 
     st.subheader("AI-written brief")
@@ -226,8 +229,8 @@ elif view == "Findings":
         st.metric("Reviews analysed", f"{len(df):,}", border=True)
         st.metric("Relevant", f"{len(rel):,}", border=True)
         st.metric("Sources", rel.source.nunique(), border=True)
-        st.metric("Stated returners", int((rel.group == "returner").sum()), border=True)
-        st.metric("Stated non-returners", int((rel.group == "non-returner").sum()), border=True)
+        st.metric("Return signals", int((rel.group == "return signal").sum()), border=True)
+        st.metric("Non-return signals", int((rel.group == "non-return signal").sum()), border=True)
 
     st.subheader("Coverage by source")
     coverage = (reviews.assign(analysed=reviews.id.isin(set(df.id)))
@@ -240,12 +243,12 @@ elif view == "Findings":
     st.subheader("Themes, quantified")
     table = engine.theme_table(df)
     st.dataframe(table, hide_index=True, alt="Theme comparison",
-                 column_config={"share_balanced": pct, "share_non_returners": pct, "share_returners": pct,
+                 column_config={"share_balanced": pct, "share_non_return_signal": pct, "share_return_signal": pct,
                                 "share_raw": pct})
     st.caption(
         "**share_balanced**: share of reviews mentioning the theme, with every star rating (1–5★) weighted "
         "equally so the pile of 1★ and 5★ reviews doesn't dominate. **share_raw**: unweighted share. "
-        "**non-returners vs returners**: themes far more common among people who say they stopped or won't return "
+        "**non-return vs return signals**: themes far more common among people who say they stopped or won't return "
         "point to what separates the two groups. **customer_side_lever**: whether the brief's constraints allow a "
         "customer-side fix.")
 
@@ -270,8 +273,8 @@ elif view == "Evidence":
         theme = st.selectbox("Theme", THEME_OPTIONS, key="ev_theme")
         kind = st.segmented_control("Type", ["barrier", "enabler"], selection_mode="multi",
                                     default=["barrier", "enabler"], key="ev_type")
-        group = st.segmented_control("Group", ["returner", "non-returner", "unknown"], selection_mode="multi",
-                                     default=["returner", "non-returner", "unknown"], key="ev_group")
+        group = st.segmented_control("Group", ["return signal", "non-return signal", "no signal"], selection_mode="multi",
+                                     default=["return signal", "non-return signal", "no signal"], key="ev_group")
         sources = st.multiselect("Source", sorted(m.source.unique()), key="ev_source", placeholder="All sources")
     st.caption(engine.THEMES[theme][0])
     sel = m[(m.theme == theme) & m.type.isin(kind or []) & m.group.isin(group or [])
@@ -381,7 +384,32 @@ elif view == "Validation":
     else:
         st.write("No corrections yet. Correct an AI label in **Evidence & corrections**.")
 
-    st.subheader("4. Quote verification")
+    st.subheader("4. AI instruction revision: v1 → v2")
+    if engine.ANALYSIS_V1_PATH.exists():
+        changes = engine.compare_versions(reviews, engine.load_analysis(engine.ANALYSIS_V1_PATH), engine.load_analysis())
+        st.write("A review of v1 output found systematic errors: satisfaction read as intent to return, complaints "
+                 "about *other* companies counted against UC, watching videos counted as repeat use, and InstaHelp "
+                 "(outside the metric) not excluded. v2 added explicit rules and examples for each.")
+        if changes.empty:
+            st.caption("No comparable v2 results yet.")
+        else:
+            summary = (changes.assign(change=changes.v1.astype(str) + " → " + changes.v2.astype(str))
+                       .groupby(["field", "change"]).size().rename("reviews").reset_index()
+                       .sort_values("reviews", ascending=False))
+            with st.container(horizontal=True):
+                st.metric("Reviews re-analysed", f"{sum(1 for _ in engine.load_analysis()):,}", border=True)
+                st.metric("Labels changed", f"{len(changes):,}", border=True)
+            st.dataframe(summary, hide_index=True, alt="Label changes from v1 to v2")
+            field = st.selectbox("Show changed reviews for", sorted(changes.field.unique()), key="v_field")
+            st.dataframe(changes[changes.field == field][["v1", "v2", "source", "text", "url"]], hide_index=True,
+                         alt="Reviews whose label changed", column_config={"url": link,
+                         "text": st.column_config.TextColumn("review", width="large")})
+            st.download_button("Download all v1 → v2 changes", engine.csv_bytes(changes), "v1_v2_changes.csv",
+                               "text/csv")
+    else:
+        st.caption("Only one analysis run so far.")
+
+    st.subheader("5. Quote verification")
     st.metric("Model quotes rejected as not found in the review", int(df_ai.dropped_quotes.sum()), border=True)
     st.caption("Any theme, alternative or trigger whose quote is not in the original text is dropped before counting.")
 
@@ -398,7 +426,7 @@ elif view == "Bias & limitations":
    (returned / will return / won't return / stopped / unknown), workarounds (local provider, neighbour/family,
    WhatsApp, other app, DIY) and need triggers.
 4. **Verify** every tag: the model must give a verbatim quote; tags whose quote isn't in the review are dropped.
-5. **Compare** themes across returners vs non-returners, categories, ratings and sources, and score opportunities.
+5. **Compare** themes across return vs non-return signals, categories, ratings and sources, and score opportunities.
 6. **Validate** against a hand-labelled golden set; reviewers can correct any AI label.
 """)
 
@@ -418,10 +446,10 @@ elif view == "Bias & limitations":
     st.subheader("Bias 2: silent non-returners leave no trace")
     with st.container(horizontal=True):
         st.metric("Reviews with no stated repeat behaviour", f"{d['unknown_repeat_share']:.0%}", border=True)
-        st.metric("Non-returners who gave 1–2★", f"{d['non_returners_low_rated']:.0%}", border=True)
+        st.metric("Non-return signals that are 1–2★", f"{d['non_returners_low_rated']:.0%}", border=True)
     st.markdown("""
-Customers who quietly never came back don't post, so public data cannot see them. Here "non-returner" mostly means
-an angry reviewer, so returner vs non-returner differences partly reflect satisfaction, not rebooking.
+Customers who quietly never came back don't post, so public data cannot see them. Here "non-return signal" mostly means
+an angry reviewer, so return vs non-return differences partly reflect satisfaction, not rebooking.
 **Mitigation:** findings are treated as hypotheses. User interviews deliberately include people who did not book
 again *even though nothing went wrong*, and people who did, across more than one category.
 """)

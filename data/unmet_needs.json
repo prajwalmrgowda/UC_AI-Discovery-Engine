@@ -1,84 +1,72 @@
 {
- "generated": "2026-12-02",
- "sample_size": 431,
+ "generated": "2026-12-03",
+ "sample_size": 378,
  "themes_sampled": [
   "support",
-  "reliability",
   "trust_safety",
+  "reliability",
   "price_value",
   "aftercare"
  ],
  "needs": [
   {
-   "need": "Get reliable appointment punctuality without unexpected last-minute cancellations",
-   "explanation": "Bookings are frequently rescheduled or cancelled at the last minute by professionals or the system without prior notice.",
-   "workaround": "Switch to alternative apps like Snabbit and Pronto, or hire local service providers.",
+   "need": "Get reliable and timely arrival of service professionals without last-minute cancellations",
+   "explanation": "Appointments are frequently delayed, rescheduled, or cancelled by the platform or professionals at the last minute.",
+   "workaround": "Wait for alternative app launches or call local repairmen directly.",
+   "supporting_quotes": 38,
+   "share_of_sample": 0.101,
+   "examples": [
+    "canelling our booking even though booked a week back. and resheduling our booking to different time without our permission.",
+    "cancelled booking without any giving information.",
+    "They change and then cancel paid bookings at last minute"
+   ]
+  },
+  {
+   "need": "Know upfront and transparent pricing without hidden fees or unexpected charges",
+   "explanation": "Final costs often exceed initial app estimates due to unannounced platform fees, visiting charges, and inflated parts pricing.",
+   "workaround": "Compare market rates or opt for DIY and local market options.",
    "supporting_quotes": 36,
-   "share_of_sample": 0.084,
+   "share_of_sample": 0.095,
    "examples": [
-    "I booked the revisit but he didn't turned up",
-    "technician still did not show up, and today I saw that the booking was automatically cancelled",
-    "they never showed up, even not received call"
+    "They add additional amount without any service",
+    "very costly as well. Just for the low flame of one burner out of three they are charging Rs 850 around",
+    "Prices are opportunistic."
    ]
   },
   {
-   "need": "Talk to human customer support to resolve urgent issues",
-   "explanation": "Users find themselves trapped in loops with unresponsive AI bots and are unable to reach human representatives for help.",
-   "workaround": "Shift to other apps or local services due to pathetic customer care.",
-   "supporting_quotes": 33,
-   "share_of_sample": 0.077,
+   "need": "Trust the integrity and professionalism of visiting service providers",
+   "explanation": "Professionals occasionally engage in unethical behavior such as upselling unnecessary repairs, damaging property, or demanding extra cash.",
+   "workaround": "Supervise them closely, clean by oneself, or hire local trusted vendors.",
+   "supporting_quotes": 35,
+   "share_of_sample": 0.093,
    "examples": [
-    "no proper customer care support available",
-    "dont have any real customer support to talk just a bot",
-    "customer care is horrible"
+    "They train their service personal to jack up The cost by giving unreasonable explanation.",
+    "inlogo ne kaam badha chadha kar bataya",
+    "They steal the money given as tips"
    ]
   },
   {
-   "need": "Get transparent and fair pricing without hidden fees or surprise extra charges",
-   "explanation": "Service costs end up being much higher than initially shown due to visiting fees, arbitrary cancellation charges, and pushed part replacements.",
-   "workaround": "Visit local markets, hire neighborhood technicians, or perform simple cleaning tasks independently.",
-   "supporting_quotes": 30,
-   "share_of_sample": 0.07,
+   "need": "Get direct access to human customer support to resolve complex booking and service issues",
+   "explanation": "Users are restricted to unhelpful AI chatbots and cannot reach actual human support agents to address grievances.",
+   "workaround": "Call daily or complain repeatedly with no tangible change.",
+   "supporting_quotes": 31,
+   "share_of_sample": 0.082,
    "examples": [
-    "collected ₹150–₹200 as visiting charges without providing any service",
-    "collected 100 rupees without doing anything",
-    "Replacement of compressor is charging as Bomb"
+    "AI se baat hoti hai vah apni baten nahin samajh paati Hai",
+    "no way to connect with Customer Support",
+    "there's no way to speak to customer care about the concerns. Only AI bot is available who can't understand anything"
    ]
   },
   {
-   "need": "Trust the competence and integrity of visiting professionals",
-   "explanation": "Customers experience poor workmanship, lack of technical knowledge, unprofessional behavior, and incidents of theft or forced part replacements.",
-   "workaround": "Do the work themselves, hire local technicians, or call brand service personnel.",
+   "need": "Trust that warranties and guarantees on repairs will be honored without resistance",
+   "explanation": "Customers experience denials, delays, and disputes when trying to claim warranty service for malfunctioning repairs.",
+   "workaround": "Hire local technicians or switch to competitors who provide reliable follow-up support.",
    "supporting_quotes": 20,
-   "share_of_sample": 0.046,
+   "share_of_sample": 0.053,
    "examples": [
-    "the service person comes opens the ro checks the input flow , output flow and goes away",
-    "the technician is clueless what is wrong and the service is worst",
-    "After AC cleaning, whole AC got Complaint and not working properly"
-   ]
-  },
-  {
-   "need": "Get permanent accountability from the platform when services fail",
-   "explanation": "When repairs break down shortly after completion, customers feel abandoned with neither the professional nor the platform taking responsibility.",
-   "workaround": "Call outside technicians or local repair shops who fix issues without excuses.",
-   "supporting_quotes": 14,
-   "share_of_sample": 0.032,
-   "examples": [
-    "They have no sense of responsibility.",
-    "After sales and service experience very poor",
-    "There was no accountability, no proper resolution"
-   ]
-  },
-  {
-   "need": "Get guaranteed warranty coverage that is honored without disputes",
-   "explanation": "Customers are frustrated when promised warranty periods are curtailed, claims are arbitrarily denied, or professionals refuse to respond for post-repair issues.",
-   "workaround": "Call outside technicians, local repair shops, or brand-authorized service centers.",
-   "supporting_quotes": 9,
-   "share_of_sample": 0.021,
-   "examples": [
-    "Professional clearly mentioned that there will be 6 months warranty. But UC gave me only 1 month warranty.",
-    "they won't give any garanty for the repair work",
-    "refrigerator problem resurfaced after repair. I try to claim warranty but the professional does not respond at all."
+    "Two days before my 2-year warranty expired, they refused a technician visit",
+    "The warranty and after sales is pathetic",
+    "Professional clearly mentioned that there will be 6 months warranty. But UC gave me only 1 month warranty."
    ]
   }
  ]

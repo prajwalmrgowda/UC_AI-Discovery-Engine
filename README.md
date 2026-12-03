@@ -26,6 +26,14 @@ do not book another home service within 90 days. Independent student project, no
 every star rating weighted equally, making the bias effect visible per theme. *Silent non-returners:* they leave no
 reviews, so engine outputs are treated as hypotheses and tested in interviews with people who did not rebook.
 
+**Terminology.** Reviews only show *signals*: a stated intention or self-reported behaviour. "Return signal" and
+"non-return signal" are not measured 90-day outcomes, and no review gives the metric itself.
+
+**Instruction versions.** v1 (first full run) was reviewed and found to read satisfaction as intent to return,
+count complaints about other companies against UC, treat watching videos as repeat use, and include InstaHelp
+(outside the metric). v2 adds explicit rules and examples for each and flags InstaHelp, which is excluded from all
+counts. v1 output is kept in `data/analysis_v1.jsonl`; the Validation view lists every label that changed.
+
 ## Run it
 
 ```bash

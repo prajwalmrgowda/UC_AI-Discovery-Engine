@@ -1,23 +1,29 @@
-<!-- generated 2026-12-02 from 3855 analysed reviews -->
-## Returners vs non-returners
-Out of 3,295 relevant reviews, non-returners heavily skew towards 1-2 star ratings (797 out of 867), whereas returners are predominantly 4-5 star raters (218 out of 306). In public reviews, "non-returner" overlaps heavily with 1-2 star reviews, meaning these differences partly reflect basic satisfaction, and silent non-returners who never post reviews are missing entirely. Returners highlight execution and routine usage (*I am a big fan of UC, and always prefer you’ll over any other service provider*, 43.1% habit/loyalty).
+<!-- generated 2026-12-03 from 3855 analysed reviews -->
+## Return vs non-return signals
+Analysis of 3,855 reviews (2,789 relevant) categorizes users into return signals (224), non-return signals (344), and no signal (2,221). *Note: In public reviews, non-return signals overlap heavily with 1-2 star reviews (322 out of 344 non-return reviews are 1-2★, compared to 56 in return signals). Thus, differences partly reflect satisfaction, and silent non-returners who never post reviews are missing entirely.* 
+
+Return signal reviews feature high satisfaction and habit formation, with quotes such as: 
+- *"My favourite everything they cover under one roof n at reasonable prices.Will always be a regular customer in future."*
+- *"I have been using UC on and off and every time I need to use their service it is always there for me"*
+
+Non-return signals center on friction, breakdown of trust, and resolution failures.
 
 ## The major issue
-Customer support is the top opportunity area (opportunity score 100.0, mentioned in 39.4% of non-returner reviews vs 9.8% of returner reviews). Customers experience dead-ends when trying to reach a human or resolve issues. 
-* *Your customer service AI is useless, it doesn't understand what I say, keeps asking me to repeat myself, and keeps booking the same professional who refused to come.*
-* *Customer support is terrible, with an AI agent that doesn't understand the issue and no option to speak to a human.*
-* *When I contacted customer support by phone, I was told that I must attend a video call before my complaint could be registered.*
+Support is the dominant friction point, appearing in 43.6% of non-return signal reviews (vs. 11.2% of return signals), yielding an opportunity score of 100.0. Customers hit roadblocks when seeking help, getting stuck in loops with no human access. 
+
+Representative customer quotes highlight this breakdown:
+- *"there was no way I could contact the company No helpline no No listings for help on the app Only a dumb AI bot"*
+- *"extremely frustrating support system. I had a booking at 2:30pm, nobody came, nobody informed anything, the ai chat is sooo stupid"*
+- *"When I raised the issue with customer support, I expected a reasonable solution, but instead, they simply asked me to pay for another service."*
+- *"Customer support is extremely disappointing, with no proper communication, accountability, or timely resolution"*
 
 ## Top opportunity area
-Streamlining post-booking assistance and friction-free human support navigation (along with reliability and scheduling transparency, cited in 37.6% of non-returner reviews). When fulfillment falters or bookings loop on unhelpful AI paths, customers churn. 
-* *It's seems to show up as completed and someone seems to have marked that as done from 3:25 to 3:30 and no one showed up.*
-* *Technicians are not even willing to come, and they keep booking the same technician who is unwilling to show up again and again.*
+Post-booking support navigation and issue resolution. When service execution hits snags (such as in AC & appliance categories where support is mentioned in 34.1% of reviews, or plumbing, electrical & carpentry at 22.5%), customers experience dead ends trying to reach a human or secure accountability. Creating a frictionless, transparent customer-side path for post-booking issue resolution without relying on rigid AI bots represents the highest leverage area.
 
 ## Candidate target segment
-AC and appliance service customers (457 reviews in category, where 33.0% mention support issues, 43.5% are non-returners, and only 4.2% are returners). This technical, high-intent segment suffers disproportionately from support and rescheduling loops compared to cleaning or beauty.
+AC & appliance customers. This category represents the highest volume of support-theme mentions (451 reviews, with 34.1% mentioning support), paired with a high non-return signal rate (19.1% of AC & appliance reviews contain a non-return signal, compared to only 4.0% with a return signal). 
 
 ## What this data cannot tell us (and what interviews must test)
-This data relies solely on vocal, publicly reviewing customers and cannot reveal why silent users who complete bookings fail to return within 90 days. User interviews must test:
-1. Whether silent non-returners face minor friction that doesn't trigger a public review, or if their service need was simply one-off.
-2. How customers define a successful resolution path when automated support fails.
-3. What alternative channels or local providers customers turn to after a broken scheduling loop.
+- **The silent majority:** We cannot see why customers with *no* public review signal choose not to book again within 90 days.
+- **The exact friction drop-off:** We know support is frustrating, but interviews must test *where* exactly customers give up (e.g., specific screens, bot loops, or wait times).
+- **Resolution elasticity:** We do not know what constitutes a satisfactory resolution for a failed booking from the customer's perspective without offering discounts or refunds.
